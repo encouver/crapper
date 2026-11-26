@@ -13,6 +13,7 @@ from crapper.discover import (
     CLOJURE_TEST_SUFFIXES,
     GO_TEST_SUFFIX,
     JS_TEST_SUFFIXES,
+    OUTPUT_DIRS,
     SKIP_DIRS,
     TEST_DIRS,
     is_test_file,
@@ -23,7 +24,8 @@ from crapper.metrics import write_metrics
 from crapper.report import format_report
 from crapper.runners import run_coverage
 
-_SKIPPED_DIRS = ", ".join(sorted(SKIP_DIRS | TEST_DIRS))
+_SKIPPED_DIRS = ", ".join(sorted((SKIP_DIRS - OUTPUT_DIRS) | TEST_DIRS))
+_OUTPUT_DIRS = ", ".join(sorted(OUTPUT_DIRS))
 _TEST_PATTERNS = ", ".join(
     [
         f"*{GO_TEST_SUFFIX}",
@@ -69,6 +71,9 @@ Arguments:
 
 With no paths, source files under the project root are analyzed. Directories
 named {_SKIPPED_DIRS} are skipped, as are {_TEST_PATTERNS}.
+Directories named {_OUTPUT_DIRS} are skipped only directly under the root,
+so internal/build/ is analyzed. A directory that holds pyvenv.cfg is a
+virtualenv and is skipped whatever its name.
 
 Coverage, when it is produced:
   Clojure      clj -M:cov --lcov, then Cloverage form counts or LCOV

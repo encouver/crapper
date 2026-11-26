@@ -46,6 +46,10 @@ SKIP_DIRS = {
     "DerivedData",
 }
 
+# Generated output. These SKIP_DIRS are skipped only directly under a walked
+# root: deeper, as in internal/build/, the directory holds source.
+OUTPUT_DIRS = {"target", "dist", "build", "out", "coverage"}
+
 TEST_DIRS = {"test", "tests", "spec", "specs", "__tests__"}
 
 GO_TEST_SUFFIX = "_test.go"
@@ -106,6 +110,16 @@ def is_test_file(path: str | Path) -> bool:
     return any(part in TEST_DIRS for part in file_path.parts)
 
 
+def _skipped_dir(parent: str, name: str, at_root: bool) -> bool:
+    """A directory that holds pyvenv.cfg is a virtualenv, whatever its name."""
+
+    if os.path.lexists(os.path.join(parent, name, "pyvenv.cfg")):
+        return True
+    if name in OUTPUT_DIRS:
+        return at_root
+    return name in SKIP_DIRS or name in TEST_DIRS
+
+
 def _walk(root: Path) -> list[Path]:
     if not root.exists():
         return []
@@ -113,9 +127,8 @@ def _walk(root: Path) -> list[Path]:
         return [root]
     found: list[Path] = []
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = [
-            name for name in dirnames if name not in SKIP_DIRS and name not in TEST_DIRS
-        ]
+        at_root = Path(dirpath) == root
+        dirnames[:] = [name for name in dirnames if not _skipped_dir(dirpath, name, at_root)]
         for name in filenames:
             path = Path(dirpath) / name
             if language_of(path) is None or is_test_file(path):

@@ -259,6 +259,38 @@ def test_conftest_and_a_tests_directory_are_tests(tmp_path):
     assert iter_source_files([source]) == [source.resolve()]
 
 
+def _write_sources(root, *relatives):
+    for relative in relatives:
+        path = root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("def run():\n    return 1\n", encoding="utf-8")
+
+
+def test_output_dirs_are_skipped_only_directly_under_a_root(tmp_path):
+    _write_sources(
+        tmp_path,
+        "build/gen.py",
+        "dist/gen.py",
+        "out/gen.py",
+        "coverage/gen.py",
+        "target/gen.py",
+        "internal/build/tool.py",
+        "pkg/dist/tool.py",
+        "pkg/node_modules/dep.py",
+    )
+    found = [path.relative_to(tmp_path.resolve()).as_posix() for path in iter_source_files([tmp_path])]
+    assert found == ["internal/build/tool.py", "pkg/dist/tool.py"]
+    assert iter_source_files([tmp_path / "internal"]) == []
+    assert iter_source_files([tmp_path / "internal", tmp_path / "pkg"]) == []
+
+
+def test_a_directory_with_pyvenv_cfg_is_a_virtualenv_whatever_its_name(tmp_path):
+    _write_sources(tmp_path, "app/run.py", "env/lib/site.py", "tools/py/lib/site.py")
+    (tmp_path / "env" / "pyvenv.cfg").write_text("home = /usr/bin\n", encoding="utf-8")
+    (tmp_path / "tools" / "py" / "pyvenv.cfg").write_text("home = /usr/bin\n", encoding="utf-8")
+    assert iter_source_files([tmp_path]) == [(tmp_path / "app" / "run.py").resolve()]
+
+
 def test_missing_coverage_scores_zero_and_sorts_ahead_of_a_covered_function(tmp_path):
     low = tmp_path / "src" / "low.ts"
     high = tmp_path / "src" / "high.ts"
