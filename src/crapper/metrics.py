@@ -28,7 +28,10 @@ def _edn_value(value: float | None) -> str:
 
 
 def render_edn(entries: list[Entry]) -> str:
-    """EDN map `{:entries [...]}` with crap4clj's keys, in crap4clj's order.
+    """EDN map `{:entries [...]}`. The first five keys are crap4clj's, in its order.
+
+    `:file` (posix path under the analysis root) and `:line` (1-based start of
+    the function) come after them and are extra.
 
     uml-viewer groups this file by `:namespace` and joins each operation on
     `:name`. Coverage is a percentage. `nil` coverage and CRAP mean `--no-coverage`.
@@ -43,7 +46,9 @@ def render_edn(entries: list[Entry]) -> str:
             f":namespace {_edn_string(entry.namespace)}, "
             f":complexity {entry.complexity}, "
             f":coverage {_edn_value(entry.coverage)}, "
-            f":crap {_edn_value(entry.crap)}"
+            f":crap {_edn_value(entry.crap)}, "
+            f":file {_edn_string(entry.path)}, "
+            f":line {entry.line}"
             "}"
         )
     body = "\n".join(rows)

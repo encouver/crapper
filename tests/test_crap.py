@@ -12,6 +12,7 @@ def entry(**kwargs):
         coverage=100.0,
         crap=1.0,
         path="src/demo/core.clj",
+        line=12,
         language="clojure",
     )
     defaults.update(kwargs)
@@ -75,6 +76,11 @@ def test_edn_uses_crap4clj_keys():
     assert ":coverage 82.0" in text
     assert ":crap 3.4" in text
     assert text.endswith("}\n")
+
+
+def test_edn_ends_each_row_with_file_and_line():
+    text = render_edn([entry(path='src/a "b".clj', line=7)])
+    assert ':crap 1.0, :file "src/a \\"b\\".clj", :line 7}' in text
 
 
 def test_edn_of_no_entries_is_an_empty_vector():

@@ -32,6 +32,7 @@ def make_entry(function: Function, coverage: float | None) -> Entry:
         coverage=coverage,
         crap=round_metric(crap_score(function.complexity, coverage)),
         path=function.path,
+        line=function.start_line,
         language=function.language,
     )
 

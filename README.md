@@ -39,8 +39,12 @@ The first run creates `.venv` and installs the tool. From a project root it walk
             :namespace "demo.Board"
             :complexity 3
             :coverage 75.0
-            :crap 3.1}]}
+            :crap 3.1
+            :file "src/demo/Board.java"
+            :line 42}]}
 ```
+
+`:file` is the source path relative to the analysis root, and `:line` is the 1-based line where the function starts. They come after crap4clj's five keys and are extra.
 
 uml-viewer groups entries by `:namespace` and joins each operation on `:name`. `nil` coverage is what `--no-coverage` writes: complexity only, and CRAP is `nil` too. A function the coverage report does not mention scores 0%.
 

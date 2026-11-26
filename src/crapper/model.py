@@ -29,4 +29,5 @@ class Entry:
     coverage: float | None
     crap: float | None
     path: str
+    line: int
     language: str

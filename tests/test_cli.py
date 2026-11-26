@@ -92,6 +92,11 @@ def test_project_snapshot_is_readable_as_crap4clj_edn(tmp_path):
     assert ':namespace "demo"' in text and ':name "Place"' in text
     assert ':namespace "ui.view"' in text
     assert ':namespace "demo"' in text and ':name "open"' in text
+    assert ':file "src/demo/core.clj", :line 3}' in text
+    assert ':file "src/demo/Board.java", :line 3}' in text
+    assert ':file "board.go", :line 3}' in text
+    assert ':file "src/ui/view.ts", :line 1}' in text
+    assert ':file "src/lib.rs", :line 1}' in text
     assert "should-skip" not in text
     assert "TestPlace" not in text
 
